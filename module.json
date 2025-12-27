@@ -1,0 +1,44 @@
+{
+  "id": "encounter-helper",
+  "title": "Encounter Helper",
+  "description": "Extends the PF2E Compendium Browser with D&D 4e monster roles (Artillery, Brute, Skirmisher, etc.) and encounter XP tracking. Supports both PwL and Standard XP calculation.",
+  "version": "1.0.1",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "Joshua",
+      "discord": ""
+    }
+  ],
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/encounter-helper.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": false,
+  "url": "https://github.com/Gogonoxx/encounter-helper",
+  "manifest": "https://github.com/Gogonoxx/encounter-helper/releases/latest/download/module.json",
+  "download": "https://github.com/Gogonoxx/encounter-helper/releases/latest/download/encounter-helper.zip"
+}

@@ -1,0 +1,453 @@
+/**
+ * Encounter Helper Styles
+ * Subtle, PF2E-style design for role badges and encounter panel
+ */
+
+/* ============================================================================
+   Role Badges - Exact PF2E .tag styling (matches UNCOMMON/RARE badges)
+   ============================================================================ */
+
+.role-badge {
+  /* Exact PF2E .tag styling from pf2e.css with gold border */
+  font-family: var(--sans-serif);
+  font-size: var(--font-size-10, 10px);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-rendering: optimizeLegibility;
+  align-items: center;
+  border-radius: 2px;
+  border: 1px solid #d8c384;  /* Gold border like PF2E traits */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  color: white;
+  display: inline-flex;
+  font-weight: 500;
+  padding: 0.3em;
+  margin-left: 5px;
+  vertical-align: middle;
+}
+
+/* Role-specific background colors - similar intensity to PF2E rarity colors */
+.role-artillery { background-color: #8b3d3d; }     /* Red - ranged damage */
+.role-brute { background-color: #8b5a3d; }         /* Orange - raw power */
+.role-skirmisher { background-color: #3d8b4a; }    /* Green - mobile */
+.role-lurker { background-color: #5a3d8b; }        /* Purple - sneaky */
+.role-soldier { background-color: #3d4a8b; }       /* Blue - defensive */
+.role-controller { background-color: #3d7a8b; }    /* Teal - area control */
+.role-leader { background-color: #8b7a3d; }        /* Gold - commands others */
+.role-non-combat { background-color: #5a5a5a; }    /* Gray - non-threat */
+
+/* Visual feedback when creature is added */
+.creature-added {
+  animation: creature-add-flash 0.3s ease-out;
+}
+
+@keyframes creature-add-flash {
+  0% { background-color: rgba(84, 168, 114, 0.3); }
+  100% { background-color: transparent; }
+}
+
+/* ============================================================================
+   Encounter Panel - Matches PF2E window style
+   ============================================================================ */
+
+.encounter-panel {
+  border-top: 1px solid var(--color-border-light-2, #444);
+  padding: 8px 10px;
+  background: var(--color-bg-option, #1a1a1a);
+  font-size: 12px;
+  margin-top: auto;
+}
+
+.encounter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.party-config {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.party-config label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--color-text-light-6, #aaa);
+}
+
+.party-config label span {
+  opacity: 0.8;
+}
+
+.party-config input[type="number"] {
+  width: 40px;
+  padding: 2px 4px;
+  text-align: center;
+  font-size: 11px;
+  background: var(--color-bg-input, #222);
+  border: 1px solid var(--color-border-light, #555);
+  border-radius: 3px;
+  color: var(--color-text-light-primary, #eee);
+}
+
+.party-config input[type="number"]:focus {
+  outline: none;
+  border-color: var(--pf2e-icon-accent, #5e0000);
+}
+
+.xp-mode-toggle {
+  font-size: 10px;
+  padding: 3px 8px;
+  background: var(--color-bg-btn, #333);
+  border: 1px solid var(--color-border-light, #555);
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--color-text-light-primary, #eee);
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.xp-mode-toggle:hover {
+  background: var(--color-bg-btn-hover, #444);
+}
+
+.xp-mode-toggle.pwl {
+  background: #8b3d3d;
+  border-color: #a54a4a;
+  color: #fff;
+}
+
+.xp-mode-toggle.pwl:hover {
+  background: #a54a4a;
+}
+
+.xp-mode-toggle.standard {
+  background: #3d4a8b;
+  border-color: #4a5a9b;
+  color: #fff;
+}
+
+.xp-mode-toggle.standard:hover {
+  background: #4a5a9b;
+}
+
+.encounter-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.total-xp {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--color-text-light-primary, #eee);
+}
+
+.difficulty {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Difficulty colors - muted, not garish */
+.difficulty-trivial { color: #7a9f7a; background: rgba(122, 159, 122, 0.15); }
+.difficulty-low { color: #7a9f8f; background: rgba(122, 159, 143, 0.15); }
+.difficulty-moderate { color: #9f9f7a; background: rgba(159, 159, 122, 0.15); }
+.difficulty-severe { color: #bf7a4a; background: rgba(191, 122, 74, 0.15); }
+.difficulty-extreme { color: #bf4a4a; background: rgba(191, 74, 74, 0.15); }
+
+/* ============================================================================
+   Selected Creatures List
+   ============================================================================ */
+
+.selected-creatures {
+  min-height: 30px;
+  max-height: 120px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  padding: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.selected-creatures .empty-message {
+  display: block;
+  text-align: center;
+  color: var(--color-text-dark-6, #666);
+  font-style: italic;
+  padding: 8px;
+  font-size: 11px;
+}
+
+.selected-creature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  margin-bottom: 2px;
+}
+
+.selected-creature:last-child {
+  margin-bottom: 0;
+}
+
+.selected-creature:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.creature-name {
+  flex: 1;
+  font-size: 11px;
+  color: var(--color-text-light-primary, #eee);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.creature-count {
+  font-size: 10px;
+  color: var(--pf2e-icon-accent, #5e0000);
+  font-weight: bold;
+}
+
+.creature-level {
+  font-size: 10px;
+  color: var(--color-text-light-6, #999);
+}
+
+.creature-xp {
+  font-size: 10px;
+  color: var(--color-text-light-6, #999);
+  min-width: 40px;
+  text-align: right;
+}
+
+.remove-creature {
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-dark-6, #666);
+  cursor: pointer;
+  border-radius: 2px;
+  line-height: 1;
+}
+
+.remove-creature:hover {
+  background: rgba(191, 74, 74, 0.3);
+  color: #bf4a4a;
+}
+
+/* ============================================================================
+   Action Buttons
+   ============================================================================ */
+
+.encounter-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.encounter-actions button {
+  flex: 1;
+  padding: 6px 10px;
+  font-size: 11px;
+  background: var(--color-bg-btn, #333);
+  border: 1px solid var(--color-border-light, #555);
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--color-text-light-primary, #eee);
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.encounter-actions button:hover:not(:disabled) {
+  background: var(--color-bg-btn-hover, #444);
+  border-color: var(--color-border-light-highlight, #666);
+}
+
+.encounter-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.encounter-actions .add-to-combat {
+  background: rgba(94, 0, 0, 0.4);
+  border-color: rgba(94, 0, 0, 0.6);
+}
+
+.encounter-actions .add-to-combat:hover:not(:disabled) {
+  background: rgba(94, 0, 0, 0.6);
+}
+
+/* ============================================================================
+   Scrollbar Styling (for selected creatures)
+   ============================================================================ */
+
+.selected-creatures::-webkit-scrollbar {
+  width: 6px;
+}
+
+.selected-creatures::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 3px;
+}
+
+.selected-creatures::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.selected-creatures::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================================
+   Role Filter Section (in Compendium Browser Sidebar)
+   ============================================================================ */
+
+.role-filter-section {
+  padding: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-border-light-2, #444);
+}
+
+.role-filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.role-filter-header .filter-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-light-primary, #eee);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.role-filter-header .role-filter-clear {
+  font-size: 10px;
+  padding: 2px 6px;
+  background: transparent;
+  border: 1px solid var(--color-border-light, #555);
+  border-radius: 3px;
+  color: var(--color-text-light-6, #999);
+  cursor: pointer;
+}
+
+.role-filter-header .role-filter-clear:hover {
+  background: rgba(191, 74, 74, 0.2);
+  color: #bf4a4a;
+  border-color: #bf4a4a;
+}
+
+.role-filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.role-filter-btn {
+  font-size: 9px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.7);
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  opacity: 0.6;
+}
+
+.role-filter-btn:hover {
+  opacity: 0.9;
+}
+
+.role-filter-btn.active {
+  opacity: 1;
+  color: white;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
+}
+
+/* Role-specific colors for filter buttons */
+.role-filter-btn.role-artillery { background-color: #8b3d3d; }
+.role-filter-btn.role-brute { background-color: #8b5a3d; }
+.role-filter-btn.role-skirmisher { background-color: #3d8b4a; }
+.role-filter-btn.role-lurker { background-color: #5a3d8b; }
+.role-filter-btn.role-soldier { background-color: #3d4a8b; }
+.role-filter-btn.role-controller { background-color: #3d7a8b; }
+.role-filter-btn.role-leader { background-color: #8b7a3d; }
+
+/* Role badge in selected creatures list */
+.selected-creature .creature-role {
+  font-size: 8px;
+  padding: 1px 4px;
+  margin-left: 0;
+}
+
+/* ============================================================================
+   Creature Image Preview (hover to enlarge)
+   ============================================================================ */
+
+.creature-image-preview {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  background: var(--color-bg-option, #1a1a1a);
+  border: 2px solid var(--color-border-highlight, #7a7971);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.creature-image-preview.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.creature-image-preview img {
+  display: block;
+  max-width: 200px;
+  max-height: 200px;
+  width: auto;
+  height: auto;
+  border-radius: 4px;
+}
+
+/* Make creature images in browser list have pointer cursor */
+/* V13 PF2E structure: ul.result-list > li > .image > img */
+.compendium-browser ul.result-list li .image {
+  cursor: zoom-in !important;
+  position: relative;
+  z-index: 1;
+}
+
+.compendium-browser ul.result-list li .image img {
+  cursor: zoom-in !important;
+  pointer-events: auto !important;
+}
+
+/* Fallback for older structure */
+.compendium-browser [data-entry-uuid] img {
+  cursor: zoom-in !important;
+}

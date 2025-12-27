@@ -1,0 +1,28 @@
+{
+  "ENCOUNTER_HELPER": {
+    "Role": "Role",
+    "PartyLevel": "Party Level",
+    "PartySize": "Party Size",
+    "TotalXP": "Total XP",
+    "AddToCombat": "Add to Combat",
+    "Clear": "Clear",
+    "ClickToAdd": "Click creatures to add to encounter",
+    "AddedToCombat": "Added {count} creature(s) to combat",
+    "Difficulty": {
+      "Trivial": "Trivial",
+      "Low": "Low",
+      "Moderate": "Moderate",
+      "Severe": "Severe",
+      "Extreme": "Extreme"
+    },
+    "Roles": {
+      "Artillery": "Artillery",
+      "Brute": "Brute",
+      "Controller": "Controller",
+      "Leader": "Leader",
+      "Lurker": "Lurker",
+      "Skirmisher": "Skirmisher",
+      "Soldier": "Soldier"
+    }
+  }
+}
