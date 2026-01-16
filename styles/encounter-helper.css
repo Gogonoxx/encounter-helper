@@ -24,11 +24,12 @@
   padding: 0.3em;
   margin-left: 5px;
   vertical-align: middle;
+  cursor: help;  /* Indicate tooltip available */
 }
 
 /* Role-specific background colors - similar intensity to PF2E rarity colors */
-.role-artillery { background-color: #8b3d3d; }     /* Red - ranged damage */
-.role-brute { background-color: #8b5a3d; }         /* Orange - raw power */
+.role-artillery { background-color: #8b5a3d; }     /* Orange - ranged damage */
+.role-brute { background-color: #8b3d3d; }         /* Red - raw power */
 .role-skirmisher { background-color: #3d8b4a; }    /* Green - mobile */
 .role-lurker { background-color: #5a3d8b; }        /* Purple - sneaky */
 .role-soldier { background-color: #3d4a8b; }       /* Blue - defensive */
@@ -387,8 +388,8 @@
 }
 
 /* Role-specific colors for filter buttons */
-.role-filter-btn.role-artillery { background-color: #8b3d3d; }
-.role-filter-btn.role-brute { background-color: #8b5a3d; }
+.role-filter-btn.role-artillery { background-color: #8b5a3d; }
+.role-filter-btn.role-brute { background-color: #8b3d3d; }
 .role-filter-btn.role-skirmisher { background-color: #3d8b4a; }
 .role-filter-btn.role-lurker { background-color: #5a3d8b; }
 .role-filter-btn.role-soldier { background-color: #3d4a8b; }
@@ -450,4 +451,79 @@
 /* Fallback for older structure */
 .compendium-browser [data-entry-uuid] img {
   cursor: zoom-in !important;
+}
+
+/* ============================================================================
+   Actor Directory - Encounter Helper Buttons
+   ============================================================================ */
+
+/* Button row container - full width, same layout as native buttons */
+.eh-button-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  flex: 1 0 100%;
+}
+
+/* Match Foundry V13 default button styling */
+.eh-add-roles-btn,
+.eh-toggle-indicators-btn {
+  flex: 1;
+}
+
+/* Toggle button active state */
+.eh-toggle-indicators-btn.active {
+  background: var(--color-warm-2);
+  box-shadow: 0 0 6px var(--color-warm-2);
+}
+
+/* ============================================================================
+   Actor Directory - Role Indicators (colored bar)
+   ============================================================================ */
+
+.eh-role-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: help;
+}
+
+/* Role-specific colors - same as role badges */
+.eh-role-indicator.role-artillery { background-color: #8b5a3d; }
+.eh-role-indicator.role-brute { background-color: #8b3d3d; }
+.eh-role-indicator.role-skirmisher { background-color: #3d8b4a; }
+.eh-role-indicator.role-lurker { background-color: #5a3d8b; }
+.eh-role-indicator.role-soldier { background-color: #3d4a8b; }
+.eh-role-indicator.role-controller { background-color: #3d7a8b; }
+.eh-role-indicator.role-leader { background-color: #8b7a3d; }
+
+/* ============================================================================
+   Role Tooltip (hover to show tactical hint)
+   ============================================================================ */
+
+.eh-role-tooltip {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  background: var(--color-bg-option, #1a1a1a);
+  border: 1px solid var(--color-border-highlight, #7a7971);
+  border-radius: 4px;
+  padding: 6px 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  max-width: 280px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--color-text-light-primary, #eee);
+}
+
+.eh-role-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
 }

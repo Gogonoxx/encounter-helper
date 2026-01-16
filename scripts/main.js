@@ -41,6 +41,20 @@ const ROLE_DISPLAY = {
   'Non-Combat': 'Non-Combat'
 };
 
+// Role traits for auto-injection (lowercase for trait system)
+const ROLE_TRAITS = ['artillery', 'brute', 'skirmisher', 'lurker', 'soldier', 'controller', 'leader'];
+
+// Role tooltips - tactical hints for GMs
+const ROLE_TOOLTIPS = {
+  artillery: 'Ranged Damage Dealer. Stay back, target squishies, retreat if engaged.',
+  brute: 'Melee Damage Dealer. Charge in, smash faces, take the hits.',
+  skirmisher: 'Versatile Striker. Hit and run, flank constantly, never stay put.',
+  lurker: 'Alpha Strike Dealer. Hide, wait, one devastating hit, reposition.',
+  soldier: 'Melee Controller. AoO, Grapple, Trip - lock down the battlefield.',
+  controller: 'Ranged Controller. AoE, debuffs, terrain - limit their options.',
+  leader: 'Force Multiplier. Buff, heal, coordinate - the squad is stronger together.'
+};
+
 // PwL XP Table (extended range -7 to +7)
 const PWL_XP = {
   '-7': 9, '-6': 12, '-5': 14, '-4': 18, '-3': 21, '-2': 26, '-1': 32,
@@ -66,6 +80,7 @@ let usePwL = true;
 let partyLevel = 5;
 let partySize = 4;
 let activeRoleFilters = new Set(); // Active role filters
+let showRoleIndicators = false; // Toggle for Actor Directory role indicators
 
 // ============================================================================
 // Role Data Loading
@@ -338,7 +353,20 @@ function injectRoleBadges(root) {
     const badge = document.createElement('span');
     badge.className = `role-badge role-${role.toLowerCase().replace(/[^a-z]/g, '-')}`;
     badge.textContent = ROLE_DISPLAY[role] || role;
-    badge.title = role;
+
+    // Add tooltip handlers
+    const roleLower = role.toLowerCase();
+    const tooltipText = ROLE_TOOLTIPS[roleLower] || role;
+
+    badge.addEventListener('mouseenter', (e) => {
+      showRoleTooltip(tooltipText, e);
+    });
+    badge.addEventListener('mousemove', (e) => {
+      moveRoleTooltip(e);
+    });
+    badge.addEventListener('mouseleave', () => {
+      hideRoleTooltip();
+    });
 
     // STRATEGY: Find where rarity tags are (COMMON, UNCOMMON, RARE) and insert there
     // PF2E uses .tag elements for traits and rarity
@@ -465,6 +493,29 @@ function updateEncounterPanel(panel) {
         const indices = btn.closest('.selected-creature').dataset.indices.split(',').map(Number);
         selectedCreatures.splice(indices[indices.length - 1], 1);
         updateEncounterPanel(panel);
+      });
+    });
+
+    // Add tooltip handlers to role badges
+    listEl.querySelectorAll('.creature-role').forEach(badge => {
+      const creatureDiv = badge.closest('.selected-creature');
+      const indices = creatureDiv?.dataset.indices?.split(',').map(Number) || [];
+      if (indices.length === 0) return;
+
+      const creature = selectedCreatures[indices[0]];
+      if (!creature?.role) return;
+
+      const roleLower = creature.role.toLowerCase();
+      const tooltipText = ROLE_TOOLTIPS[roleLower] || creature.role;
+
+      badge.addEventListener('mouseenter', (e) => {
+        showRoleTooltip(tooltipText, e);
+      });
+      badge.addEventListener('mousemove', (e) => {
+        moveRoleTooltip(e);
+      });
+      badge.addEventListener('mouseleave', () => {
+        hideRoleTooltip();
       });
     });
   }
@@ -662,6 +713,7 @@ function ensureRoleFilterCSS() {
 // ============================================================================
 
 let previewElement = null;
+let roleTooltipElement = null;
 
 /**
  * Create or get the preview element
@@ -674,6 +726,86 @@ function getPreviewElement() {
     document.body.appendChild(previewElement);
   }
   return previewElement;
+}
+
+/**
+ * Create or get the role tooltip element
+ */
+function getRoleTooltipElement() {
+  if (!roleTooltipElement) {
+    roleTooltipElement = document.createElement('div');
+    roleTooltipElement.className = 'eh-role-tooltip';
+    document.body.appendChild(roleTooltipElement);
+  }
+  return roleTooltipElement;
+}
+
+/**
+ * Show role tooltip at mouse position
+ * @param {string} text - The tooltip text or HTML
+ * @param {MouseEvent} event - The mouse event for positioning
+ * @param {boolean} useHtml - If true, use innerHTML instead of textContent
+ */
+function showRoleTooltip(text, event, useHtml = false) {
+  const tooltip = getRoleTooltipElement();
+  if (useHtml) {
+    tooltip.innerHTML = text;
+  } else {
+    tooltip.textContent = text;
+  }
+
+  // Position near mouse, but keep on screen
+  const padding = 12;
+  let x = event.clientX + padding;
+  let y = event.clientY + padding;
+
+  // Adjust if would go off right edge
+  if (x + 250 > window.innerWidth) {
+    x = event.clientX - 250 - padding;
+  }
+
+  // Adjust if would go off bottom edge
+  if (y + 50 > window.innerHeight) {
+    y = event.clientY - 50 - padding;
+  }
+
+  tooltip.style.left = `${x}px`;
+  tooltip.style.top = `${y}px`;
+
+  // Show with animation
+  requestAnimationFrame(() => {
+    tooltip.classList.add('visible');
+  });
+}
+
+/**
+ * Update role tooltip position
+ */
+function moveRoleTooltip(event) {
+  if (roleTooltipElement?.classList.contains('visible')) {
+    const padding = 12;
+    let x = event.clientX + padding;
+    let y = event.clientY + padding;
+
+    if (x + 250 > window.innerWidth) {
+      x = event.clientX - 250 - padding;
+    }
+    if (y + 50 > window.innerHeight) {
+      y = event.clientY - 50 - padding;
+    }
+
+    roleTooltipElement.style.left = `${x}px`;
+    roleTooltipElement.style.top = `${y}px`;
+  }
+}
+
+/**
+ * Hide role tooltip
+ */
+function hideRoleTooltip() {
+  if (roleTooltipElement) {
+    roleTooltipElement.classList.remove('visible');
+  }
 }
 
 /**
@@ -1120,6 +1252,163 @@ Hooks.once('ready', async () => {
   await loadRoleData();
 });
 
+// ============================================================================
+// Auto-add role traits when importing creatures
+// ============================================================================
+
+Hooks.on('preCreateActor', async (document, data, options, userId) => {
+  // Only for NPCs
+  if (document.type !== 'npc') return;
+  // Only for current user
+  if (userId !== game.user.id) return;
+
+  // Load role data if needed
+  if (!roleData) await loadRoleData();
+
+  // Look up role
+  const role = roleData?.[document.name];
+  if (!role || role === 'Unknown' || role === 'Non-Combat') return;
+
+  // Check if trait already exists
+  const traits = document.system?.traits?.value || [];
+  const roleTrait = role.toLowerCase();
+  if (traits.includes(roleTrait)) return;
+
+  // Add trait via updateSource (before creation)
+  document.updateSource({
+    'system.traits.value': [...traits, roleTrait]
+  });
+
+  console.log(`${MODULE_ID} | Added role trait '${roleTrait}' to ${document.name}`);
+});
+
+// ============================================================================
+// Actor Directory Buttons - Add Roles & Toggle Indicators
+// ============================================================================
+
+Hooks.on('renderActorDirectory', async (app, html) => {
+  const root = html instanceof HTMLElement ? html : html[0];
+  if (!root) return;
+
+  // Load role data if needed
+  if (!roleData) await loadRoleData();
+
+  // Find the header actions area (where Flatten All etc. buttons are)
+  const headerActions = root.querySelector('.header-actions');
+  if (!headerActions) return;
+
+  // Check if buttons already exist
+  if (!headerActions.querySelector('.eh-button-row')) {
+    // Create a row container for our buttons (same structure as native buttons)
+    const buttonRow = document.createElement('div');
+    buttonRow.className = 'eh-button-row';
+
+    // Create Add Roles button
+    const addRolesBtn = document.createElement('button');
+    addRolesBtn.type = 'button';
+    addRolesBtn.className = 'eh-add-roles-btn';
+    addRolesBtn.innerHTML = '<i class="fas fa-tags"></i> Add Roles';
+    addRolesBtn.title = 'Add tactical role traits to all NPCs';
+    addRolesBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await bulkUpdateRoles();
+    });
+    buttonRow.appendChild(addRolesBtn);
+
+    // Create Toggle Indicators button
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'eh-toggle-indicators-btn' + (showRoleIndicators ? ' active' : '');
+    toggleBtn.innerHTML = '<i class="fas fa-eye"></i> Toggle Indicators';
+    toggleBtn.title = 'Toggle role indicators';
+    toggleBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showRoleIndicators = !showRoleIndicators;
+      toggleBtn.classList.toggle('active', showRoleIndicators);
+      updateRoleIndicators(root);
+    });
+    buttonRow.appendChild(toggleBtn);
+
+    headerActions.appendChild(buttonRow);
+    console.log(`${MODULE_ID} | Added Actor Directory buttons`);
+  }
+
+  // Apply indicators if enabled
+  if (showRoleIndicators) {
+    updateRoleIndicators(root);
+  }
+});
+
+/**
+ * Update role indicators on all actor entries in the directory
+ */
+function updateRoleIndicators(root) {
+  // Find all actor entries (li elements with data-document-id or similar)
+  const actorEntries = root.querySelectorAll('.directory-item.document');
+
+  actorEntries.forEach(entry => {
+    // Remove existing indicator
+    const existing = entry.querySelector('.eh-role-indicator');
+    if (existing) existing.remove();
+
+    if (!showRoleIndicators) return;
+
+    // Get actor ID and find actor
+    const actorId = entry.dataset.documentId || entry.dataset.entryId;
+    if (!actorId) return;
+
+    const actor = game.actors.get(actorId);
+    if (!actor || actor.type !== 'npc') return;
+
+    // Check for role trait first, then fall back to roleData lookup
+    const traits = actor.system?.traits?.value || [];
+    let role = null;
+
+    // Check traits for role
+    for (const trait of traits) {
+      if (ROLE_TRAITS.includes(trait.toLowerCase())) {
+        role = trait.toLowerCase();
+        break;
+      }
+    }
+
+    // Fall back to roleData lookup if no trait found
+    if (!role && roleData) {
+      const lookupRole = roleData[actor.name];
+      if (lookupRole && lookupRole !== 'Unknown' && lookupRole !== 'Non-Combat') {
+        role = lookupRole.toLowerCase();
+      }
+    }
+
+    if (!role) return;
+
+    // Create indicator bar
+    const indicator = document.createElement('div');
+    indicator.className = `eh-role-indicator role-${role}`;
+
+    // Add tooltip handlers - show role name + tactical hint
+    const roleName = role.charAt(0).toUpperCase() + role.slice(1);
+    const tacticalHint = ROLE_TOOLTIPS[role] || '';
+    const tooltipHtml = tacticalHint ? `<strong>${roleName}.</strong> ${tacticalHint}` : roleName;
+
+    indicator.addEventListener('mouseenter', (e) => {
+      showRoleTooltip(tooltipHtml, e, true); // true = use innerHTML
+    });
+
+    indicator.addEventListener('mousemove', (e) => {
+      moveRoleTooltip(e);
+    });
+
+    indicator.addEventListener('mouseleave', () => {
+      hideRoleTooltip();
+    });
+
+    // Insert at the beginning of the entry
+    entry.style.position = 'relative';
+    entry.insertBefore(indicator, entry.firstChild);
+  });
+}
+
 // Combat Tracker button
 Hooks.on('renderCombatTracker', (app, html) => {
   addCombatTrackerButton(html[0] || html);
@@ -1179,6 +1468,53 @@ Hooks.on('renderCompendiumBrowser', (app, html) => {
   observer.observe(windowContent, { childList: true, subtree: true });
 });
 
+// ============================================================================
+// Bulk Update Roles
+// ============================================================================
+
+/**
+ * Bulk update all NPCs with role traits from role-lookup.json
+ * Call via: EncounterHelper.bulkUpdateRoles()
+ */
+async function bulkUpdateRoles() {
+  if (!roleData) await loadRoleData();
+
+  // Find NPCs without role traits
+  const npcsToUpdate = game.actors.filter(a => {
+    if (a.type !== 'npc') return false;
+    const traits = a.system?.traits?.value || [];
+    return !traits.some(t => ROLE_TRAITS.includes(t.toLowerCase()));
+  });
+
+  if (npcsToUpdate.length === 0) {
+    ui.notifications.info('All NPCs already have role traits.');
+    return;
+  }
+
+  const confirmed = await Dialog.confirm({
+    title: 'Bulk Update Roles',
+    content: `<p>Add tactical role traits to ${npcsToUpdate.length} NPCs?</p>`,
+  });
+  if (!confirmed) return;
+
+  let updated = 0, notFound = 0;
+  for (const actor of npcsToUpdate) {
+    const role = roleData[actor.name];
+    if (!role || role === 'Unknown' || role === 'Non-Combat') {
+      notFound++;
+      continue;
+    }
+
+    const traits = actor.system?.traits?.value || [];
+    const roleTrait = role.toLowerCase();
+    await actor.update({ 'system.traits.value': [...traits, roleTrait] });
+    updated++;
+  }
+
+  ui.notifications.info(`Updated ${updated} NPCs. ${notFound} not found in database.`);
+  console.log(`${MODULE_ID} | Bulk update complete: ${updated} updated, ${notFound} not found`);
+}
+
 // Debug API
 Hooks.once('ready', () => {
   globalThis.EncounterHelper = {
@@ -1187,6 +1523,7 @@ Hooks.once('ready', () => {
     getSelected: () => selectedCreatures,
     clear: () => { selectedCreatures = []; },
     calculateXP,
+    bulkUpdateRoles,
     // Debug function to inspect DOM structure
     debugDOM: () => {
       const browser = document.querySelector('.compendium-browser');
